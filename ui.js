@@ -87,14 +87,17 @@ function drawReading() {
     li.append(el('b','', 'ABCD'[i]),el('span','',math(opt)));
     return li;
   }));
-  $('total').textContent=c.messages.length+' 条';
+  $('total').textContent=c.messages.length+' 条 · '+blockInfo(c).count+' 个学生块';
   $('thread').replaceChildren(...c.messages.map(m=>{
-    const row=el('li'), button=action('',e=>toggleEvidence(m.seq,e.shiftKey),'message '+m.role);
+    const row=el('li'), button=m.role==='S' ? action('',e=>toggleEvidence(m.seq,e.shiftKey),'message S') : el('div','message T');
     const text=el('span','original',m.text);
     text.lang='en';
     const box=el('span','box');
     box.append(icon('check'));
-    button.append(el('span','speaker',m.role==='T'?'教师':'学生'),el('span','number',tag(m)),text,box);
+    const number=el('span','number',tag(m));
+    if (m.role==='S') number.append(el('small','block',blockInfo(c).map.get(m.seq)));
+    button.append(el('span','speaker',m.role==='T'?'教师':'学生'),number,text);
+    if (m.role==='S') button.append(box);
     row.append(button);
     return row;
   }));
@@ -105,13 +108,14 @@ function drawDirectory() {
   const entries=[];
   cases.forEach((c,i)=>{
     const done=person.done[c.id], unfinished=person.drafts[c.id];
-    if (!({all:true,todo:!done,done,pair:c.peer,preview:c.preview,draft:unfinished})[filter]) return;
+    const state=reviewState(c.id);
+    if (!({all:true,todo:!done,done,pending:hasPending(c.id),none:state==='已审无证据',pair:c.peer,preview:c.preview,draft:unfinished})[filter]) return;
     if (q && ![c.id,c.title,c.group,c.tutor,domain(c),...c.stem,...c.options,...c.messages.map(m=>m.text)]
       .join(' ').toLowerCase().includes(q)) return;
     const row=action('',()=>{ $('directory').close(); go(c); },'caseRow'+(current===c?' chosen':''));
     const desc=el('span');
     desc.append(el('strong','',c.title+'  #'+c.id),el('small','',['教师 '+c.tutor,c.messages.length+' 条消息',c.peer?'对照 #'+c.peer:'',c.preview?'前期展示':''].filter(Boolean).join(' · ')));
-    row.append(el('b','number',pad(i+1)),desc,el('small','', (done?'✓ 已完成':forSession(c.id).length+' 条记录')+(unfinished?' · 草稿':'')));
+    row.append(el('b','number',pad(i+1)),desc,el('small','', (done?'✓ ':'')+state+(unfinished?' · 草稿':'')));
     entries.push(row);
   });
   $('found').textContent=entries.length+' / '+cases.length;

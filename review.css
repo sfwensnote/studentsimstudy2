@@ -1,0 +1,31 @@
+/* Keep context readable without giving teacher messages selection controls. */
+.message.T,.message.T:hover{cursor:text;background:transparent;color:#4c5b69}
+.message.T .original{user-select:text}
+.message.S .number{padding-top:0}
+.number .block{display:block;color:#537d78;font-size:10px;line-height:1.1}
+.context{display:block;margin-top:8px;overflow-wrap:anywhere}
+#dimensionHelp:not(:empty),#eventNote{margin-top:8px;font-size:12px}
+#pendingOptions{margin-top:10px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+#pendingOptions button{border:1px solid var(--line);padding:5px 9px}
+#pendingOptions button[aria-pressed=true],.dim.d-1{background:#465565;color:white}
+#pendingLink{margin:0 0 10px;background:#fff6e5;color:#89500d;padding:6px 10px}
+#feedback{margin-top:12px;border-radius:10px;background:#fff7f8;border:1px solid #f3dbe1;padding:14px}
+#feedback h3{color:#96364f}
+#feedback p,#beforeText{font-size:13px;margin-top:5px;color:#68545c;overflow-wrap:anywhere}
+#feedback label{font-size:13px;margin-top:12px;display:block}
+#feedback select{width:100%;max-width:100%;margin-top:5px;padding:8px;text-overflow:ellipsis}
+#feedback label.confirmation{display:flex;align-items:flex-start;gap:8px;font-weight:500}
+#feedback .confirmation input{width:16px;height:16px;margin:2px 0 0;flex-shrink:0;accent-color:var(--teal)}
+#evidence.blank{height:60px}
+#editing .cardFoot{gap:5px}
+#editing .cardFoot button{font-size:12px}
+#files .file{padding:10px 12px}
+@media(max-width:560px){
+  #reader .subhead{flex-wrap:wrap}
+  #reader .subhead .muted{font-size:11px}
+  #reader #total{padding:2px 4px}
+  #thread .message.T .original{grid-area:1/2/4/4}
+  #thread .message.S .number{margin-top:4px}
+  #feedback{padding:10px}
+  #comparison .filterBar select{max-width:42%}
+}

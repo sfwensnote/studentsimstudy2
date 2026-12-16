@@ -27,7 +27,7 @@ jobs:
       - name: Stage workspace files
         run: |
           mkdir site
-          cp index.html style.css panels.css cases.js model.js ui.js app.js transfer.js site/
+          cp index.html style.css panels.css review.css cases.js review.js model.js ui.js app.js transfer.js site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

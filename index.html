@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>归纳工作台 · Eedi QATD-2k</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="review.css?v=2">
   <script defer src="cases.js"></script>
-  <script defer src="model.js"></script>
-  <script defer src="ui.js"></script>
-  <script defer src="app.js"></script>
-  <script defer src="transfer.js"></script>
+  <script defer src="review.js?v=2"></script>
+  <script defer src="model.js?v=2"></script>
+  <script defer src="ui.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
+  <script defer src="transfer.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -45,7 +47,7 @@
         <summary><i data-icon="paper"></i>原题<span id="questionId"></span><i data-icon="down"></i></summary>
         <div id="prompt" lang="en"></div><ol id="options" lang="en"></ol>
       </details>
-      <div class="subhead"><h3>对话原文</h3><span id="total"></span><span class="muted">点击消息选取证据，可多选</span></div>
+      <div class="subhead"><h3>对话原文</h3><span id="total"></span><span class="muted">仅选学生消息，支持多选</span></div>
       <ol id="thread"></ol>
     </div>
     <button id="toEditor" class="mobile primary">归纳所选证据</button>
@@ -57,12 +59,26 @@
       <button id="done" class="outline"><i data-icon="check"></i><span></span></button>
     </div>
     <div id="editing" class="scroll">
+      <button class="link" id="pendingLink" hidden></button>
       <form id="entry">
-        <div class="label"><h3>证据片段 <span id="selectedCount"></span></h3><button type="button" id="clearEvidence" class="link">清空</button></div>
+        <div class="label"><h3>学生证据 <span id="selectedCount"></span></h3><button type="button" id="clearEvidence" class="link">清空</button></div>
         <div id="evidence"></div>
-        <fieldset><legend>理论维度</legend><div id="dimensions"></div></fieldset>
+        <div id="eventNote" class="muted" hidden></div>
         <label for="observation">行为描述</label>
-        <textarea id="observation" required rows="3" placeholder="用自己的话描述学生在这个片段中的表现"></textarea>
+        <textarea id="observation" required rows="2" placeholder="先描述学生说了什么、做了什么，保留原文中的不确定性"></textarea>
+        <fieldset><legend>理论维度</legend><div id="dimensions"></div></fieldset>
+        <div id="dimensionHelp" class="muted"></div>
+        <div id="pendingOptions"><span>暂不归类</span><button type="button" class="quiet" id="outside">框架外待议</button><button type="button" class="quiet" id="unclear">证据不足</button></div>
+        <section id="feedback" hidden>
+          <h3>反馈序列中的学生表现</h3>
+          <p>上方只选反馈后的学生发言。在原文中确认反馈针对哪次学生表现，无需选取教师消息。</p>
+          <label for="prior">此前的学生表现</label>
+          <select id="prior"></select>
+          <div id="beforeText"></div>
+          <label for="stage">当前观察阶段</label>
+          <select id="stage"><option value="">选择阶段</option><option>即时回应</option><option>后续表现</option></select>
+          <label class="confirmation"><input type="checkbox" id="verified">已核对前后文，确认这段学生表现属于该反馈序列</label>
+        </section>
         <label for="category">候选类别<span>可选</span></label>
         <input id="category" type="text" list="suggestions" placeholder="输入新类别，或选用本维度已有类别" autocomplete="off">
         <datalist id="suggestions"></datalist>
@@ -88,7 +104,7 @@
   <div class="filterBar"><input type="search" id="findCase" placeholder="搜索编号、题目或原文" aria-label="搜索会话">
     <select id="filterStatus" aria-label="筛选会话">
       <option value="all">全部会话</option><option value="todo">未完成</option><option value="done">已完成</option>
-      <option value="pair">同题对照</option><option value="preview">前期展示</option><option value="draft">有草稿</option>
+      <option value="pending">有待核记录</option><option value="none">已审无证据</option><option value="pair">同题对照</option><option value="preview">前期展示</option><option value="draft">有草稿</option>
     </select>
   </div>
   <div class="scroll" id="caseList"></div>
@@ -97,8 +113,13 @@
   <div class="bar"><h2>使用说明</h2><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
   <div class="body">
     <h3>从原文归纳</h3>
-    <p>阅读完整会话，点选一条或多条消息作为证据，可保留教师上下文。按住 Shift 点选末条可连续选取。选择一个维度并描述学生表现，候选类别可以留空。记录后用“复用证据”在另一维度继续归纳。消息号 T 表示教师，S 表示学生。</p>
-    <p>“跨案例比较”按维度和类别汇集证据，可回看原文、改名或合并同维度类别。记录条数与覆盖会话数分别统计。“标记完成”只标记该段的审阅进度。</p>
+    <p>左侧保留完整对话。只点选学生消息（S），Shift 连选会跳过教师消息（T）。B 表示连续学生回复块，块内可选部分消息。先描述表现，再选维度，类别可留空。“复用证据”可为同一事件增加维度。</p>
+    <p>难以归类时可先存入“框架外待议”或“证据不足”，之后在跨案例比较中筛选和复核。待核记录不进入类别统计。标记完成时如本段没有记录，须确认已审无相关证据。</p>
+    <h3>反馈只观察学生</h3>
+    <p>先读原文确认学生先前表现获得了针对性反馈，再选之后的学生消息。关联此前的学生表现，区分即时回应和后续表现。同一回复块内自行改口不能单凭改口认定为反馈后修正。自述理解不等于实际应用，未看到后续也不代表拒绝回应。</p>
+    <p>用“关联后续”继续记录同一事件。若中间出现新一轮反馈，请另建事件。连续回复块与事件均用于定位，不代表行为类别。</p>
+    <h3>跨案例比较</h3>
+    <p>独立归纳后先导出原稿，再比较和讨论。改名或合并会影响当前空间该类别的全部记录，需填写理由。记录及类别变动可导出。旧版混合证据或反馈记录须重新核对后再纳入统计。</p>
     <h3>研究范围与备份</h3>
     <p>Development 共 60 段，含 40 段单题样本和 10 对同题不同教师样本。目录标出前期展示过的 8 段。请用不同研究者代号独立记录。草稿与记录仅存于当前浏览器，换设备或清理浏览数据前，请导出 JSON 备份。</p>
     <p>英文原文保留原始拼写，中文标题和数学排版为阅读辅助。材料取自 <a href="https://huggingface.co/datasets/Eedi/Question-Anchored-Tutoring-Dialogues-2k" target="_blank" rel="noopener">Eedi QATD-2k</a>，由 Matthew Zent、Digory Smith 和 Simon Woodhead 整理，沿用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 许可，供非商业研究使用。</p>
@@ -114,9 +135,10 @@
 <dialog id="files">
   <div class="bar"><h2>导出与恢复</h2><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
   <div class="body"><p id="exportInfo"></p>
-    <button class="file" id="csv">归纳记录 CSV<small>逐条记录，含会话、维度、类别、原文证据与备忘</small></button>
+    <button class="file" id="csv">归纳记录 CSV<small>含待核状态、学生原文、回复块、事件及反馈阶段</small></button>
     <button class="file" id="groupsCsv">类别汇总 CSV<small>各维度的类别、记录数、覆盖会话和题组</small></button>
     <button class="file" id="progressCsv">审阅进度 CSV<small>全部 60 段的完成情况、草稿与各维度记录数</small></button>
+    <button class="file" id="logCsv">修改日志 CSV<small>含原始观察、修订、类别改名与合并理由</small></button>
     <button class="file" id="backup">完整备份 JSON<small>含当前研究者的全部记录、未提交草稿和进度</small></button>
     <button class="link" id="restore"><i data-icon="upload"></i>从 JSON 恢复到新空间</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>

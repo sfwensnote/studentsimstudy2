@@ -32,25 +32,39 @@ function csvString(rows) {
   }
   return '\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
 }
-const metaHead=['Researcher','InterventionId','QuestionId_DQ','QuestionGroupId','TutorId','Source','Domains','Title','PairedInterventionId','EarlierPreview','CompletedAt'];
-const meta=c=>[person.name,c.id,c.questionId,c.group,c.tutor,c.source,c.domains,c.title,c.peer,c.preview,person.done[c.id]];
+const metaHead=['Researcher','ResearcherId','SchemaVersion','InterventionId','QuestionId_DQ','QuestionGroupId','TutorId','Source','Domains','Title','PairedInterventionId','EarlierPreview','CompletedAt'];
+const meta=c=>[person.name,person.uid,person.schema,c.id,c.questionId,c.group,c.tutor,c.source,c.domains,c.title,c.peer,c.preview,person.done[c.id]];
 function recordRows() {
-  return [[...metaHead,'RecordId','Dimension','CandidateCategory','Observation','Memo','MessageSeq','Roles','Evidence','CreatedAt','UpdatedAt'],
-    ...person.records.map(r=>[...meta(byId.get(r.sid)),r.id,r.dim,r.category,r.observation,r.memo,
-      r.seq.join('|'),messagesFor(r).map(m=>m.role).join('|'),quote(r),r.created,r.updated])];
+  const columns=['RecordId','EventId','BlockIds','ReviewStatus','Dimension','CandidateCategory','CategoryId',
+    'Observation','Memo','MessageSeq','Evidence','EarlierStudentSeq','EarlierStudentText','ResponseStage',
+    'SequenceConfirmed','OriginalDimension','CreatedAt','UpdatedAt'];
+  return [[...metaHead,...columns],...person.records.map(r=>[
+    ...meta(byId.get(r.sid)),r.id,r.event,blocksOf(r).join('|'),isPending(r)?r.dim:'已归类',
+    isPending(r)?'':r.dim,r.category,r.categoryId,r.observation,r.memo,r.seq.join('|'),quote(r),
+    r.prior||'',r.prior?quote({sid:r.sid,seq:[r.prior]}):'',r.stage,r.dim==='反馈'?r.verified:'',
+    r.oldDim||'',r.created,r.updated])];
 }
 function groupRows() {
-  return [['Researcher','Dimension','CandidateCategory','RecordCount','SessionCount','GroupCount','InterventionIds','QuestionGroupIds','RecordIds'],
-    ...clusters(person.records).map(g=>{
+  return [['Researcher','ResearcherId','Dimension','CandidateCategory','CategoryId','RecordCount','EventCount','SessionCount','GroupCount','InterventionIds','QuestionGroupIds','RecordIds'],
+    ...clusters(accepted()).map(g=>{
       const ids=unique(g.rows.map(r=>r.sid)), groups=unique(ids.map(id=>byId.get(id).group));
-      return [person.name,g.dim,g.category,g.rows.length,ids.length,groups.length,ids.join('|'),groups.join('|'),g.rows.map(r=>r.id).join('|')];
+      return [person.name,person.uid,g.dim,g.category,g.rows[0].categoryId,g.rows.length,unique(g.rows.map(r=>r.event)).length,
+        ids.length,groups.length,ids.join('|'),groups.join('|'),g.rows.map(r=>r.id).join('|')];
     })];
 }
 function progressRows() {
-  return [[...metaHead,'MessageCount','HasDraft','RecordCount',...dimensions],...cases.map(c=>{
+  return [[...metaHead,'ReviewState','MessageCount','StudentBlockCount','HasDraft','PendingCount','ClassifiedCount',...dimensions],...cases.map(c=>{
     const rows=forSession(c.id);
-    return [...meta(c),c.messages.length,!!person.drafts[c.id],rows.length,...dimensions.map(d=>rows.filter(r=>r.dim===d).length)];
+    return [...meta(c),reviewState(c.id),c.messages.length,blockInfo(c).count,!!person.drafts[c.id],
+      rows.filter(isPending).length,rows.filter(r=>!isPending(r)).length,...dimensions.map(d=>rows.filter(r=>r.dim===d).length)];
   })];
+}
+function logRows() {
+  const state=r=>[r?.dim,r?.category,r?.categoryId,r?.observation,r?.memo,r?.seq?.join('|'),r?.prior||'',r?.stage,r?.event];
+  const keys=['DimensionOrState','Category','CategoryId','Observation','Memo','StudentSeq','EarlierStudentSeq','Stage','EventId'];
+  return [['Researcher','ResearcherId','Time','Action','Reason','InterventionId','RecordId',
+    ...keys.map(k=>'Old'+k),...keys.map(k=>'New'+k)],
+    ...person.log.map(l=>[person.name,person.uid,l.at,l.kind,l.reason,l.sid,l.id,...state(l.before),...state(l.after)])];
 }
 function download(label,data,json=false) {
   const type=json?'application/json':'text/csv';
@@ -64,13 +78,14 @@ function download(label,data,json=false) {
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 $('transfer').onclick=()=>{
-  $('exportInfo').textContent='研究者 '+person.name+' · '+person.records.length+' 条记录 · '+Object.keys(person.drafts).length+' 份草稿。CSV 仅统计已提交记录，草稿请用 JSON 备份。';
+  $('exportInfo').textContent='研究者 '+person.name+' · '+person.records.length+' 条记录 · '+Object.keys(person.drafts).length+' 份草稿。待核 '+person.records.filter(isPending).length+' 条，不计入类别汇总。草稿请用 JSON 备份。';
   $('fileNotice').textContent='';
   $('files').showModal();
 };
 $('csv').onclick=()=>download('records',csvString(recordRows()));
 $('groupsCsv').onclick=()=>download('categories',csvString(groupRows()));
 $('progressCsv').onclick=()=>download('progress',csvString(progressRows()));
+$('logCsv').onclick=()=>download('changes',csvString(logRows()));
 $('backup').onclick=()=>download('backup',JSON.stringify({dataset,person},null,2),true);
 $('restore').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{
