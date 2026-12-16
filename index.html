@@ -11,7 +11,7 @@
   <script defer src="review.js?v=4"></script>
   <script defer src="model.js?v=4"></script>
   <script defer src="ui.js?v=4"></script>
-  <script defer src="presets.js?v=6"></script>
+  <script defer src="presets.js?v=7"></script>
   <script defer src="app.js?v=4"></script>
   <script defer src="transfer.js?v=4"></script>
 </head>
@@ -118,7 +118,7 @@
     <p>左侧保留完整对话。只点选学生消息（S），Shift 连选会跳过教师消息（T）。B 表示连续学生回复块，块内可选部分消息。先描述表现，再选维度，类别可留空。“复用证据”可为同一事件增加维度。</p>
     <p>难以归类时可先存入“框架外待议”或“证据不足”，之后在跨案例比较中筛选和复核。待核记录不进入类别统计。标记完成时如本段没有记录，须确认已审无相关证据。</p>
     <h3>常见行为参考</h3>
-    <p>学习投入有 19 条预设，其他四个维度各有 9 条预设。建议先依据原文写描述，再按需展开参考。选择只填入候选类别，可编辑或清空。同一片段含多种行为时可复用证据，分别记录。预设供起步讨论，不代表已验证的类别或发生频率。</p>
+    <p>五个维度各有 9 条预设。建议先依据原文写描述，再按需展开参考。选择只填入候选类别，可编辑或清空。同一片段含多种行为时可复用证据，分别记录。预设供起步讨论，不代表已验证的类别或发生频率。</p>
     <h3>反馈只观察学生</h3>
     <p>先读原文确认学生先前表现获得了针对性反馈，再选之后的学生消息。如有需要，可在学生证据下展开关联此前的学生表现。同一回复块内自行改口不能单凭改口认定为反馈后修正。自述理解不等于实际应用，未看到后续也不代表拒绝回应。</p>
     <p>用“关联后续”继续记录同一事件。若中间出现新一轮反馈，请另建事件。连续回复块与事件均用于定位，不代表行为类别。</p>
@@ -140,7 +140,7 @@
   <div class="bar"><h2>导出与恢复</h2><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
   <div class="body"><p id="exportInfo"></p>
     <button class="file" id="csv">归纳记录 CSV<small>含学生证据、事件、待核状态及预设使用情况</small></button>
-    <a class="file" href="behaviors.csv?v=6" download>预设行为清单 CSV<small>五个维度的 55 条参考行为与观察说明</small></a>
+    <a class="file" href="behaviors.csv?v=7" download>预设行为清单 CSV<small>五个维度的 45 条参考行为与观察说明</small></a>
     <button class="file" id="groupsCsv">类别汇总 CSV<small>各维度的类别、记录数、覆盖会话和题组</small></button>
     <button class="file" id="progressCsv">审阅进度 CSV<small>全部 60 段的完成情况、草稿与各维度记录数</small></button>
     <button class="file" id="logCsv">修改日志 CSV<small>含原始观察、修订、类别改名与合并理由</small></button>
