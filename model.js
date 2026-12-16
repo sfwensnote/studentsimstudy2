@@ -4,7 +4,7 @@ const byId = new Map(cases.map(c => [c.id,c]));
 const dataset = 'studentsimstudy2-dev60-v1';
 const legacyKey = dataset + ':local';
 const key = dataset + ':review-v2';
-const emptyDraft = () => ({seq:[],dim:'',prior:0,stage:'',verified:false,observation:'',category:'',memo:''});
+const emptyDraft = () => ({seq:[],dim:'',prior:0,observation:'',category:'',memo:''});
 const newProfile = name => ({name,schema:2,uid:crypto.randomUUID(),categories:{},log:[],current:cases[0].id,records:[],drafts:{},done:{}});
 const hasContent = d => d && (d.seq.length || d.dim || d.observation || d.category || d.memo || d.editId || d.event);
 const forSession = id => person.records.filter(r => r.sid === id);
@@ -40,10 +40,10 @@ function checkProfile(p) {
       (dimensions.includes(r.dim) || isPending(r) || (partial && r.dim==='')));
     check(!r.event || string(r.event));
     check(!r.prior || (studentSeq(sid,r.prior) && r.dim==='反馈'));
-    check(!r.after || (studentSeq(sid,r.after) && r.dim==='反馈' && r.stage==='后续表现'));
+    check(!r.after || (studentSeq(sid,r.after) && r.dim==='反馈'));
     if (partial) check(!r.editId || ids.get(r.editId)===sid);
     else {
-      check(string(r.event) && r.event && string(r.categoryId) && (r.dim!=='反馈' || validFeedback(byId.get(sid),r)));
+      check(string(r.event) && r.event && string(r.categoryId));
       check((r.seq.length || r.dim==='旧版待核') && r.observation.trim() && string(r.id) && r.id && !ids.has(r.id) &&
         string(r.created) && string(r.updated));
       ids.set(r.id,sid);

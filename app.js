@@ -58,6 +58,7 @@ function drawDimensions() {
     b.setAttribute('aria-pressed',draft.dim===name);
     return b;
   }));
+  $('dimensionHelp').classList.toggle('feedbackHint',draft.dim==='反馈');
   $('dimensionHelp').textContent=prompts[draft.dim]||'';
   $('outside').setAttribute('aria-pressed',draft.dim===pendingStates[0]);
   $('unclear').setAttribute('aria-pressed',draft.dim===pendingStates[1]);
@@ -67,6 +68,7 @@ function drawDimensions() {
 }
 function drawForm() {
   anchor=null;
+  $('feedback').open=false;
   $('eventNote').hidden=!draft.event;
   $('eventNote').textContent=draft.event?'关联事件 · '+draft.event.slice(0,8)+(draft.after?' · 请选择 S'+pad(draft.after)+' 之后的表现':''):'';
   drawEvidence();
@@ -119,13 +121,12 @@ function begin(r,reuse,follow=false) {
   if (follow) {
     d.dim='反馈';
     d.prior=r.prior;
-    d.stage='后续表现';
     d.after=Math.max(...r.seq);
   } else {
     d.seq=[...r.seq];
     if (!reuse) {
       d.editId=r.id;
-      Object.assign(d,{dim:r.dim,prior:r.prior,stage:r.stage,verified:r.verified,after:r.after});
+      Object.assign(d,{dim:r.dim,prior:r.prior,after:r.after});
       fields.forEach(k=>d[k]=r[k]);
     }
   }
@@ -150,7 +151,7 @@ function card(r,compare) {
   if (compare) head.append(el('b','',c.title+' #'+c.id),el('small','','教师 '+c.tutor));
   else head.append(el('span','dim d'+dimensions.indexOf(r.dim),r.dim),el('strong','',r.category||'暂未命名'));
   node.append(head);
-  const context=['事件 '+r.event.slice(0,8),blocksOf(r).join(' · '),r.stage,r.oldDim?'原维度 '+r.oldDim:''];
+  const context=['事件 '+r.event.slice(0,8),blocksOf(r).join(' · '),r.oldDim?'原维度 '+r.oldDim:''];
   node.append(el('small','context',context.filter(Boolean).join(' · ')),el('p','',r.observation));
   if (r.prior) node.append(el('small','context','此前 · '+quote({sid:r.sid,seq:[r.prior]})));
   node.append(el('blockquote','',quote(r)||'旧版无学生证据，请回到会话核对'));
@@ -215,8 +216,6 @@ $('entry').onsubmit=e=>{
   e.preventDefault();
   if (!draft.seq.length || !draft.seq.every(n=>studentSeq(current.id,n))) return toast('请先点选学生原文证据');
   if (!draft.dim || draft.dim==='旧版待核') return toast('请选择维度，或选择暂不归类的原因');
-  if (draft.dim==='反馈' && !validFeedback(current,draft)) return toast('请核对先前表现、阶段并确认反馈序列');
-  if (draft.dim==='反馈' && !sameSequence(draft)) return toast('同一事件需关联同一先前表现，且后续须晚于即时回应');
   if (draft.after && draft.seq[0]<=draft.after) return toast('请选取 S'+pad(draft.after)+' 之后的学生表现');
   if (!draft.observation.trim()) return toast('请填写行为描述');
   const now=new Date().toISOString();
@@ -228,7 +227,9 @@ $('entry').onsubmit=e=>{
   }
   delete r.oldDim;
   Object.assign(r,{dim:draft.dim,seq:[...draft.seq],event:draft.event||r.id,updated:now,
-    prior:draft.prior,stage:draft.stage,verified:draft.verified,after:draft.after});
+    prior:draft.prior,after:draft.after});
+  delete r.stage;
+  delete r.verified;
   fields.forEach(k=>r[k]=draft[k].trim());
   r.categoryId=categoryId(person,r.dim,r.category);
   auditChange(before?'修订':'新增',before,r);

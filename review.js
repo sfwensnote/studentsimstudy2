@@ -1,6 +1,7 @@
 'use strict';
 const pendingStates=['框架外待议','证据不足','旧版待核'];
 const prompts={
+  '反馈':'请核对前后文，确认这段学生表现属于该反馈序列。',
   '数学问题解决':'学生怎样表示问题、尝试或解释？区分答案和推理。',
   '元认知和求助':'学生如何判断自己的理解或寻求支持？表达困难未必在求助。',
   '学习投入':'结合前后文看参与的变化，避免仅凭短答、错答或表情判断投入。',
@@ -44,10 +45,6 @@ function priorOptions(c,seq) {
   // Earlier blocks are possible anchors. Only the researcher can confirm the relationship.
   return c.messages.filter(m=>m.role==='S' && m.seq<seq[0] && map.get(m.seq)!==map.get(seq[0]));
 }
-function validFeedback(c,r) {
-  return r.verified===true && ['即时回应','后续表现'].includes(r.stage) &&
-    priorOptions(c,r.seq).some(m=>m.seq===r.prior);
-}
 function drawFeedback() {
   $('feedback').hidden=draft.dim!=='反馈';
   if ($('feedback').hidden) return;
@@ -57,27 +54,16 @@ function drawFeedback() {
     new Option(tag(m)+' · '+m.text.slice(0,60),String(m.seq))));
   $('prior').value=draft.prior?String(draft.prior):'';
   $('beforeText').textContent=opts.find(m=>m.seq===draft.prior)?.text||'';
-  $('stage').value=draft.stage||'';
-  $('stage').disabled=!!draft.after;
-  $('verified').checked=!!draft.verified;
-  $('verified').disabled=!draft.prior || !draft.stage;
 }
 function invalidateEvidence() {
-  draft.verified=false;
   if (!priorOptions(current,draft.seq).some(m=>m.seq===draft.prior)) draft.prior=0;
 }
 function chooseDim(name) {
   if (draft.after) return toast('关联后续仅用于当前反馈序列，其他观察请另建记录');
   draft.dim=draft.dim===name?'':name;
-  Object.assign(draft,{verified:false,stage:'',prior:0});
+  draft.prior=0;
   updateDraft();
   drawDimensions();
-}
-function sameSequence(r) {
-  const linked=forSession(current.id).filter(t=>t.event===r.event && t.dim==='反馈' && t.id!==r.editId);
-  if (!linked.length) return true;
-  return linked.every(t=>t.prior===r.prior &&
-    (t.stage===r.stage || (r.stage==='后续表现' ? r.seq[0]>Math.max(...t.seq) : t.seq[0]>Math.max(...r.seq))));
 }
 function bindReview() {
   $('outside').onclick=()=>chooseDim(pendingStates[0]);
@@ -88,13 +74,6 @@ function bindReview() {
     updateDraft();
     drawFeedback();
   };
-  $('stage').onchange=()=>{
-    draft.stage=$('stage').value;
-    draft.verified=false;
-    updateDraft();
-    drawFeedback();
-  };
-  $('verified').onchange=()=>{draft.verified=$('verified').checked;updateDraft();};
   $('pendingLink').onclick=()=>{
     $('filterStatus').value='pending';
     $('findCase').value='';
@@ -123,7 +102,7 @@ function migrateProfile(p) {
       r.dim='旧版待核';
       delete p.done[sid];
     }
-    Object.assign(r,{seq,prior:0,stage:'',verified:false});
+    Object.assign(r,{seq,prior:0});
     if (!partial) {
       r.event=r.id;
       r.categoryId=categoryId(p,r.dim,r.category);

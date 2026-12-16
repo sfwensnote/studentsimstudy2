@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>归纳工作台 · Eedi QATD-2k</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="review.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="review.css?v=3">
   <script defer src="cases.js"></script>
-  <script defer src="review.js?v=2"></script>
-  <script defer src="model.js?v=2"></script>
-  <script defer src="ui.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
-  <script defer src="transfer.js?v=2"></script>
+  <script defer src="review.js?v=3"></script>
+  <script defer src="model.js?v=3"></script>
+  <script defer src="ui.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
+  <script defer src="transfer.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -63,22 +63,17 @@
       <form id="entry">
         <div class="label"><h3>学生证据 <span id="selectedCount"></span></h3><button type="button" id="clearEvidence" class="link">清空</button></div>
         <div id="evidence"></div>
+        <details id="feedback" hidden>
+          <summary>关联此前的学生表现（可选）</summary>
+          <select id="prior" aria-label="此前的学生表现"></select>
+          <div id="beforeText"></div>
+        </details>
         <div id="eventNote" class="muted" hidden></div>
         <label for="observation">行为描述</label>
         <textarea id="observation" required rows="2" placeholder="先描述学生说了什么、做了什么，保留原文中的不确定性"></textarea>
         <fieldset><legend>理论维度</legend><div id="dimensions"></div></fieldset>
         <div id="dimensionHelp" class="muted"></div>
         <div id="pendingOptions"><span>暂不归类</span><button type="button" class="quiet" id="outside">框架外待议</button><button type="button" class="quiet" id="unclear">证据不足</button></div>
-        <section id="feedback" hidden>
-          <h3>反馈序列中的学生表现</h3>
-          <p>上方只选反馈后的学生发言。在原文中确认反馈针对哪次学生表现，无需选取教师消息。</p>
-          <label for="prior">此前的学生表现</label>
-          <select id="prior"></select>
-          <div id="beforeText"></div>
-          <label for="stage">当前观察阶段</label>
-          <select id="stage"><option value="">选择阶段</option><option>即时回应</option><option>后续表现</option></select>
-          <label class="confirmation"><input type="checkbox" id="verified">已核对前后文，确认这段学生表现属于该反馈序列</label>
-        </section>
         <label for="category">候选类别<span>可选</span></label>
         <input id="category" type="text" list="suggestions" placeholder="输入新类别，或选用本维度已有类别" autocomplete="off">
         <datalist id="suggestions"></datalist>
@@ -116,7 +111,7 @@
     <p>左侧保留完整对话。只点选学生消息（S），Shift 连选会跳过教师消息（T）。B 表示连续学生回复块，块内可选部分消息。先描述表现，再选维度，类别可留空。“复用证据”可为同一事件增加维度。</p>
     <p>难以归类时可先存入“框架外待议”或“证据不足”，之后在跨案例比较中筛选和复核。待核记录不进入类别统计。标记完成时如本段没有记录，须确认已审无相关证据。</p>
     <h3>反馈只观察学生</h3>
-    <p>先读原文确认学生先前表现获得了针对性反馈，再选之后的学生消息。关联此前的学生表现，区分即时回应和后续表现。同一回复块内自行改口不能单凭改口认定为反馈后修正。自述理解不等于实际应用，未看到后续也不代表拒绝回应。</p>
+    <p>先读原文确认学生先前表现获得了针对性反馈，再选之后的学生消息。如有需要，可在学生证据下展开关联此前的学生表现。同一回复块内自行改口不能单凭改口认定为反馈后修正。自述理解不等于实际应用，未看到后续也不代表拒绝回应。</p>
     <p>用“关联后续”继续记录同一事件。若中间出现新一轮反馈，请另建事件。连续回复块与事件均用于定位，不代表行为类别。</p>
     <h3>跨案例比较</h3>
     <p>独立归纳后先导出原稿，再比较和讨论。改名或合并会影响当前空间该类别的全部记录，需填写理由。记录及类别变动可导出。旧版混合证据或反馈记录须重新核对后再纳入统计。</p>
@@ -135,7 +130,7 @@
 <dialog id="files">
   <div class="bar"><h2>导出与恢复</h2><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
   <div class="body"><p id="exportInfo"></p>
-    <button class="file" id="csv">归纳记录 CSV<small>含待核状态、学生原文、回复块、事件及反馈阶段</small></button>
+    <button class="file" id="csv">归纳记录 CSV<small>含待核状态、学生原文、回复块、事件及关联证据</small></button>
     <button class="file" id="groupsCsv">类别汇总 CSV<small>各维度的类别、记录数、覆盖会话和题组</small></button>
     <button class="file" id="progressCsv">审阅进度 CSV<small>全部 60 段的完成情况、草稿与各维度记录数</small></button>
     <button class="file" id="logCsv">修改日志 CSV<small>含原始观察、修订、类别改名与合并理由</small></button>
