@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>归纳工作台 · Eedi QATD-2k</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="cases.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="transfer.js"></script>
+</head>
+<body>
+<header>
+  <h1><span class="logo" data-icon="layers"></span>归纳工作台</h1>
+  <nav>
+    <button id="workTab" aria-pressed="true"><i data-icon="book"></i>会话归纳</button>
+    <button id="compareTab" aria-pressed="false"><i data-icon="grid"></i>跨案例比较</button>
+  </nav>
+  <div class="tools">
+    <span id="storage" role="status"></span>
+    <button class="icon" id="help" title="使用说明" aria-label="使用说明"><i data-icon="help"></i></button>
+    <button id="author" title="切换研究者"><i data-icon="user"></i><span id="who"></span></button>
+    <button class="primary" id="transfer"><i data-icon="download"></i>导出<span class="wide">数据</span></button>
+  </div>
+</header>
+<main id="work">
+  <section id="reader" class="panel">
+    <div class="bar">
+      <button id="openList" class="outline"><i data-icon="list"></i>会话目录</button>
+      <div class="pager"><button class="icon" id="prev" title="上一段" aria-label="上一段"><i data-icon="back"></i></button>
+        <span id="position"></span>
+        <button class="icon" id="next" title="下一段" aria-label="下一段"><i data-icon="next"></i></button>
+      </div>
+      <div class="progress"><span id="progress"></span><progress id="meter" max="60" value="0" aria-label="已完成会话"></progress></div>
+    </div>
+    <div id="reading" class="scroll">
+      <div class="caseTitle"><h2 id="title"></h2><span id="caseNumber"></span>
+        <button id="paired" class="link" hidden><i data-icon="switch"></i>同题对照</button>
+      </div>
+      <div id="caseMeta"></div>
+      <details id="problem" open>
+        <summary><i data-icon="paper"></i>原题<span id="questionId"></span><i data-icon="down"></i></summary>
+        <div id="prompt" lang="en"></div><ol id="options" lang="en"></ol>
+      </details>
+      <div class="subhead"><h3>对话原文</h3><span id="total"></span><span class="muted">点击消息选取证据，可多选</span></div>
+      <ol id="thread"></ol>
+    </div>
+    <button id="toEditor" class="mobile primary">归纳所选证据</button>
+  </section>
+  <section id="editor" class="panel">
+    <div class="bar">
+      <button class="mobile icon" id="toReader" aria-label="返回原文"><i data-icon="back"></i></button>
+      <h2 id="recordHeading"><i data-icon="pen"></i>归纳记录</h2>
+      <button id="done" class="outline"><i data-icon="check"></i><span></span></button>
+    </div>
+    <div id="editing" class="scroll">
+      <form id="entry">
+        <div class="label"><h3>证据片段 <span id="selectedCount"></span></h3><button type="button" id="clearEvidence" class="link">清空</button></div>
+        <div id="evidence"></div>
+        <fieldset><legend>理论维度</legend><div id="dimensions"></div></fieldset>
+        <label for="observation">行为描述</label>
+        <textarea id="observation" required rows="3" placeholder="用自己的话描述学生在这个片段中的表现"></textarea>
+        <label for="category">候选类别<span>可选</span></label>
+        <input id="category" type="text" list="suggestions" placeholder="输入新类别，或选用本维度已有类别" autocomplete="off">
+        <datalist id="suggestions"></datalist>
+        <label for="memo">研究备忘<span>可选</span></label>
+        <textarea id="memo" rows="2" placeholder="记录判断依据、边界或待讨论的问题"></textarea>
+        <div class="actions"><button type="button" id="reset" class="quiet">重置</button>
+          <button class="primary" id="save"><i data-icon="plus"></i><span>添加记录</span></button></div>
+      </form>
+      <div class="subhead"><h3>本段记录</h3><span id="recordCount"></span></div>
+      <div id="records"></div>
+    </div>
+  </section>
+</main>
+<section class="panel" id="comparison" hidden>
+  <div class="bar"><h2>跨案例比较</h2><span id="summary"></span><button class="link" id="backWork">返回会话</button></div>
+  <div class="scroll">
+    <div class="filterBar"><select id="byDimension" aria-label="按维度筛选"></select><input type="search" id="findRecord" placeholder="查找类别、描述、备忘或原文" aria-label="搜索记录"></div>
+    <div id="clusters"></div>
+  </div>
+</section>
+<dialog id="directory">
+  <div class="bar"><h2>会话目录</h2><span id="found"></span><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div class="filterBar"><input type="search" id="findCase" placeholder="搜索编号、题目或原文" aria-label="搜索会话">
+    <select id="filterStatus" aria-label="筛选会话">
+      <option value="all">全部会话</option><option value="todo">未完成</option><option value="done">已完成</option>
+      <option value="pair">同题对照</option><option value="preview">前期展示</option><option value="draft">有草稿</option>
+    </select>
+  </div>
+  <div class="scroll" id="caseList"></div>
+</dialog>
+<dialog id="guide">
+  <div class="bar"><h2>使用说明</h2><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div class="body">
+    <h3>从原文归纳</h3>
+    <p>阅读完整会话，点选一条或多条消息作为证据，可保留教师上下文。按住 Shift 点选末条可连续选取。选择一个维度并描述学生表现，候选类别可以留空。记录后用“复用证据”在另一维度继续归纳。消息号 T 表示教师，S 表示学生。</p>
+    <p>“跨案例比较”按维度和类别汇集证据，可回看原文、改名或合并同维度类别。记录条数与覆盖会话数分别统计。“标记完成”只标记该段的审阅进度。</p>
+    <h3>研究范围与备份</h3>
+    <p>Development 共 60 段，含 40 段单题样本和 10 对同题不同教师样本。目录标出前期展示过的 8 段。请用不同研究者代号独立记录。草稿与记录仅存于当前浏览器，换设备或清理浏览数据前，请导出 JSON 备份。</p>
+    <p>英文原文保留原始拼写，中文标题和数学排版为阅读辅助。材料取自 <a href="https://huggingface.co/datasets/Eedi/Question-Anchored-Tutoring-Dialogues-2k" target="_blank" rel="noopener">Eedi QATD-2k</a>，由 Matthew Zent、Digory Smith 和 Simon Woodhead 整理，沿用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 许可，供非商业研究使用。</p>
+  </div>
+</dialog>
+<dialog id="profiles">
+  <div class="bar"><h2>研究者空间</h2><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div class="body"><p>同一浏览器中的空间分别保存，使用代号即可。共享设备上的其他人也能切换空间。</p>
+    <div id="people"></div>
+    <form id="createProfile"><label for="newName">新研究者代号</label><div class="filterBar"><input id="newName" maxlength="32" required placeholder="例如 B"><button class="primary">新建并切换</button></div></form>
+  </div>
+</dialog>
+<dialog id="files">
+  <div class="bar"><h2>导出与恢复</h2><button class="icon close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div class="body"><p id="exportInfo"></p>
+    <button class="file" id="csv">归纳记录 CSV<small>逐条记录，含会话、维度、类别、原文证据与备忘</small></button>
+    <button class="file" id="groupsCsv">类别汇总 CSV<small>各维度的类别、记录数、覆盖会话和题组</small></button>
+    <button class="file" id="progressCsv">审阅进度 CSV<small>全部 60 段的完成情况、草稿与各维度记录数</small></button>
+    <button class="file" id="backup">完整备份 JSON<small>含当前研究者的全部记录、未提交草稿和进度</small></button>
+    <button class="link" id="restore"><i data-icon="upload"></i>从 JSON 恢复到新空间</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p id="fileNotice" role="status"></p>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
