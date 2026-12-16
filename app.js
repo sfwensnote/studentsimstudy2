@@ -63,6 +63,7 @@ function drawDimensions() {
   $('outside').setAttribute('aria-pressed',draft.dim===pendingStates[0]);
   $('unclear').setAttribute('aria-pressed',draft.dim===pendingStates[1]);
   drawFeedback();
+  drawPresets();
   const labels=unique(person.records.filter(r=>r.dim===draft.dim && r.category).map(r=>r.category));
   $('suggestions').replaceChildren(...labels.map(v=>new Option(v,v)));
 }
@@ -126,7 +127,7 @@ function begin(r,reuse,follow=false) {
     d.seq=[...r.seq];
     if (!reuse) {
       d.editId=r.id;
-      Object.assign(d,{dim:r.dim,prior:r.prior,after:r.after});
+      Object.assign(d,{dim:r.dim,prior:r.prior,after:r.after,preset:r.preset});
       fields.forEach(k=>d[k]=r[k]);
     }
   }
@@ -151,7 +152,8 @@ function card(r,compare) {
   if (compare) head.append(el('b','',c.title+' #'+c.id),el('small','','教师 '+c.tutor));
   else head.append(el('span','dim d'+dimensions.indexOf(r.dim),r.dim),el('strong','',r.category||'暂未命名'));
   node.append(head);
-  const context=['事件 '+r.event.slice(0,8),blocksOf(r).join(' · '),r.oldDim?'原维度 '+r.oldDim:''];
+  const [source,presetId]=presetInfo(r);
+  const context=[presetId?source+' '+presetId:'','事件 '+r.event.slice(0,8),blocksOf(r).join(' · '),r.oldDim?'原维度 '+r.oldDim:''];
   node.append(el('small','context',context.filter(Boolean).join(' · ')),el('p','',r.observation));
   if (r.prior) node.append(el('small','context','此前 · '+quote({sid:r.sid,seq:[r.prior]})));
   node.append(el('blockquote','',quote(r)||'旧版无学生证据，请回到会话核对'));
@@ -209,7 +211,14 @@ function drawComparison() {
   }));
   if (!rows.length) $('clusters').append(el('div','empty',person.records.length?'没有匹配的记录':'添加归纳记录后，可在这里按维度和类别比较不同会话的证据。'));
 }
-fields.forEach(k=>$(k).oninput=()=>{ draft[k]=$(k).value; updateDraft(); });
+fields.forEach(k=>$(k).oninput=()=>{
+  draft[k]=$(k).value;
+  if (k==='category') {
+    if (!draft.category.trim() || draft.preset===undefined) draft.preset='';
+    refreshPresetNote();
+  }
+  updateDraft();
+});
 $('clearEvidence').onclick=()=>{draft.seq=[];anchor=null;invalidateEvidence();updateDraft();drawEvidence();};
 $('reset').onclick=()=>{ if (discard()) setDraft(emptyDraft()); };
 $('entry').onsubmit=e=>{
@@ -227,7 +236,7 @@ $('entry').onsubmit=e=>{
   }
   delete r.oldDim;
   Object.assign(r,{dim:draft.dim,seq:[...draft.seq],event:draft.event||r.id,updated:now,
-    prior:draft.prior,after:draft.after});
+    prior:draft.prior,after:draft.after,preset:draft.preset});
   delete r.stage;
   delete r.verified;
   fields.forEach(k=>r[k]=draft[k].trim());

@@ -36,12 +36,12 @@ const metaHead=['Researcher','ResearcherId','SchemaVersion','InterventionId','Qu
 const meta=c=>[person.name,person.uid,person.schema,c.id,c.questionId,c.group,c.tutor,c.source,c.domains,c.title,c.peer,c.preview,person.done[c.id]];
 function recordRows() {
   const columns=['RecordId','EventId','BlockIds','ReviewStatus','Dimension','CandidateCategory','CategoryId',
-    'Observation','Memo','MessageSeq','Evidence','EarlierStudentSeq','EarlierStudentText','OriginalDimension','CreatedAt','UpdatedAt'];
+    'Observation','Memo','MessageSeq','Evidence','EarlierStudentSeq','EarlierStudentText','OriginalDimension','CreatedAt','UpdatedAt','PresetUse','PresetId','PresetLabel'];
   return [[...metaHead,...columns],...person.records.map(r=>[
     ...meta(byId.get(r.sid)),r.id,r.event,blocksOf(r).join('|'),isPending(r)?r.dim:'已归类',
     isPending(r)?'':r.dim,r.category,r.categoryId,r.observation,r.memo,r.seq.join('|'),quote(r),
     r.prior||'',r.prior?quote({sid:r.sid,seq:[r.prior]}):'',
-    r.oldDim||'',r.created,r.updated])];
+    r.oldDim||'',r.created,r.updated,...presetInfo(r)])];
 }
 function groupRows() {
   return [['Researcher','ResearcherId','Dimension','CandidateCategory','CategoryId','RecordCount','EventCount','SessionCount','GroupCount','InterventionIds','QuestionGroupIds','RecordIds'],
@@ -59,8 +59,8 @@ function progressRows() {
   })];
 }
 function logRows() {
-  const state=r=>[r?.dim,r?.category,r?.categoryId,r?.observation,r?.memo,r?.seq?.join('|'),r?.prior||'',r?.event];
-  const keys=['DimensionOrState','Category','CategoryId','Observation','Memo','StudentSeq','EarlierStudentSeq','EventId'];
+  const state=r=>[r?.dim,r?.category,r?.categoryId,r?.observation,r?.memo,r?.seq?.join('|'),r?.prior||'',r?.event,...presetInfo(r)];
+  const keys=['DimensionOrState','Category','CategoryId','Observation','Memo','StudentSeq','EarlierStudentSeq','EventId','PresetUse','PresetId','PresetLabel'];
   return [['Researcher','ResearcherId','Time','Action','Reason','InterventionId','RecordId',
     ...keys.map(k=>'Old'+k),...keys.map(k=>'New'+k)],
     ...person.log.map(l=>[person.name,person.uid,l.at,l.kind,l.reason,l.sid,l.id,...state(l.before),...state(l.after)])];

@@ -60,6 +60,11 @@ function invalidateEvidence() {
 }
 function chooseDim(name) {
   if (draft.after) return toast('关联后续仅用于当前反馈序列，其他观察请另建记录');
+  if (draft.preset && presetInfo(draft)[0]==='点选预设') {
+    draft.category='';
+    $('category').value='';
+  }
+  draft.preset='';
   draft.dim=draft.dim===name?'':name;
   draft.prior=0;
   updateDraft();

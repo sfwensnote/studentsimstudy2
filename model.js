@@ -4,7 +4,7 @@ const byId = new Map(cases.map(c => [c.id,c]));
 const dataset = 'studentsimstudy2-dev60-v1';
 const legacyKey = dataset + ':local';
 const key = dataset + ':review-v2';
-const emptyDraft = () => ({seq:[],dim:'',prior:0,observation:'',category:'',memo:''});
+const emptyDraft = () => ({preset:'',seq:[],dim:'',prior:0,observation:'',category:'',memo:''});
 const newProfile = name => ({name,schema:2,uid:crypto.randomUUID(),categories:{},log:[],current:cases[0].id,records:[],drafts:{},done:{}});
 const hasContent = d => d && (d.seq.length || d.dim || d.observation || d.category || d.memo || d.editId || d.event);
 const forSession = id => person.records.filter(r => r.sid === id);

@@ -27,3 +27,13 @@
   #thread .message.S .number{margin-top:4px}
   #comparison .filterBar select{max-width:42%}
 }
+
+#presets{margin-top:7px;border-radius:8px;background:#f5f8f8}
+#presets summary{padding:9px 12px;font-size:13px;color:var(--teal)}
+#presets p{padding:0 12px 7px;font-size:12px;color:var(--muted)}
+#presetNote{display:block;margin:5px 0;color:var(--teal);font-size:12px}
+#presetList{max-height:min(330px,45vh);overflow:auto;padding:0 5px 5px}
+.presetRow{display:block;width:100%;padding:9px;text-align:left;white-space:normal}
+.presetRow:hover,.presetRow:focus-visible{background:white;border-color:#9acdc4;outline-offset:-3px}
+.presetRow small{display:block;line-height:1.5;margin-top:2px}
+#files a.file{display:block;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit;font-weight:500}
