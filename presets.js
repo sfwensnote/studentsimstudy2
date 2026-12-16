@@ -24,15 +24,25 @@ const behaviorPresets = {
     ['H09','请求核对答案','提交已有答案或方法，请对方判断是否正确。']
   ],
   '学习投入': [
-    ['E01','被动参与·简短确认','在被问及是否听懂或能否继续时，仅作简短确认。'],
-    ['E02','被动参与·依问作答','仅回答对方明确提出的问题，未主动补充思路。'],
-    ['E03','被动参与·按指示操作','按照已给出的具体步骤完成操作并报告结果。'],
-    ['E04','主动提问·澄清题意','主动询问题目中的条件、术语或要求具体指什么。'],
-    ['E05','主动提问·追问原因','主动询问某个步骤为什么成立或某种方法为何适用。'],
-    ['E06','主动提问·探问其他可能','主动询问能否换一种方法，或改变条件后结果会怎样。'],
-    ['E07','主动建构·自主解释','在未被要求解释时，主动用自己的话说明推理依据。'],
-    ['E08','主动建构·提出不同解法','主动提出与当前做法不同的解题路径，并说明如何操作。'],
-    ['E09','主动建构·联系题外实例','主动举出题目之外的例子，说明它与当前数学关系或方法的联系。']
+    ['E11','最小外显参与·简短确认','用简短文字表示收到或同意，未进一步展开。'],
+    ['E12','最小外显参与·理解声明','明确说自己懂了或明白了，尚未展示具体理解。'],
+    ['E13','最小外显参与·非言语确认','用表情或符号表示确认，需结合上下文判断含义。'],
+    ['E21','主动加工·信息复述','用自己的话重述题干或对话中已给出的信息。'],
+    ['E22','主动加工·信息提取','从已有材料中选出当前解题所需的数值、条件或规则。'],
+    ['E23','主动加工·已有信息核对','对照题干或先前发言，核实已有信息是否一致。'],
+    ['E31','建构生成·提出假设','提出尚未给出的可能关系、规律或结果，留待检验。'],
+    ['E32','建构生成·生成解释','用自己的推理说明一个现象或步骤为什么成立。'],
+    ['E33','建构生成·提供依据','为自己的判断给出计算、事实或数学性质作为支持。'],
+    ['E34','建构生成·比较联系','比较不同方法、概念或题外实例，指出相似、差异或联系。'],
+    ['E35','建构生成·生成问题','从现有条件推导出新问题，例如改变条件后结果会怎样。'],
+    ['E36','建构生成·反思检查','回顾自己的推理，检查是否合理并指出可能的问题。'],
+    ['E41','交互共建·承接扩展','沿着对方提出的想法，增加新的推论、条件或例子。'],
+    ['E42','交互共建·共同澄清','在来回交流中补充或修正说法，逐步明确双方所指。'],
+    ['E43','交互共建·质疑协商','指出分歧并给出理由，结合对方的回应讨论或修正判断。'],
+    ['E44','交互共建·共同推进解题','结合双方已提出的步骤，补出下一步或形成解题结论。'],
+    ['E51','任务脱离与恢复·暂时离题','短暂转向无关内容，随后自行回到当前任务。'],
+    ['E52','任务脱离与恢复·持续离题','跨多次发言持续讨论无关内容，期间有回应任务的机会。'],
+    ['E53','任务脱离与恢复·经引导重新参与','离题后经引导，再次围绕当前任务作答、提问或尝试。']
   ],
   '话语与互动': [
     ['D01','简短应答','用简短话语承接上一轮，不据此判断理解程度。'],
@@ -58,8 +68,15 @@ const behaviorPresets = {
   ]
 };
 
+const previousEngagement=[
+  '被动参与·简短确认','被动参与·依问作答','被动参与·按指示操作',
+  '主动提问·澄清题意','主动提问·追问原因','主动提问·探问其他可能',
+  '主动建构·自主解释','主动建构·提出不同解法','主动建构·联系题外实例'
+].map((name,i)=>['E0'+(i+1),name]);
+
 function presetInfo(r) {
-  const item=behaviorPresets[r?.dim]?.find(p=>p[0]===r.preset);
+  const item=behaviorPresets[r?.dim]?.find(p=>p[0]===r.preset) ||
+    (r?.dim==='学习投入' && previousEngagement.find(p=>p[0]===r.preset));
   if (!item) return [!r?.category?.trim()?'':r.preset===undefined?'来源未知':'未点选预设','',''];
   return [item[1]===r.category.trim()?'点选预设':'点选后修改',item[0],item[1]];
 }
@@ -73,8 +90,19 @@ function drawPresets() {
   const panel=$('presets');
   panel.hidden=!items.length;
   panel.open=false;
-  $('presetTitle').textContent='常见行为参考 · '+items.length+' 条';
-  $('presetList').replaceChildren(...items.map(([id,name,hint])=>{
+  const grouped=draft.dim==='学习投入';
+  const list=$('presetList');
+  list.replaceChildren();
+  list.scrollTop=0;
+  const groups=new Map();
+  for (const [id,name,hint] of items) {
+    const [indicator,behavior]=name.split('·');
+    if (grouped && !groups.has(indicator)) {
+      const group=el('details','indicator');
+      group.append(el('summary','',indicator));
+      groups.set(indicator,group);
+      list.append(group);
+    }
     const b=action('',()=>{
       if (draft.category.trim() && draft.category.trim()!==name && !confirm('将当前候选类别替换为「'+name+'」？')) return;
       draft.category=name;
@@ -85,8 +113,12 @@ function drawPresets() {
       updateDraft();
       $('category').focus();
     },'presetRow');
-    b.append(el('strong','',name),el('small','',hint));
-    return b;
-  }));
+    b.append(el('strong','',grouped?behavior:name),el('small','',hint));
+    (grouped?groups.get(indicator):list).append(b);
+  }
+  for (const group of groups.values()) {
+    group.firstChild.append(el('small','',(group.children.length-1)+' 条'),icon('down'));
+  }
+  $('presetTitle').textContent=grouped?groups.size+' 个二级指标 · '+items.length+' 条行为':'常见行为参考 · '+items.length+' 条';
   refreshPresetNote();
 }
